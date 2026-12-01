@@ -507,6 +507,10 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
     </div>
   </div>
   <div>
+    <div class="section-label">หมวดหมู่</div>
+    <div id="mp-cat-chips" style="display:flex;flex-wrap:wrap;gap:7px"></div>
+  </div>
+  <div>
     <div class="section-label">ผู้เล่น (<span id="create-pcount">0</span>)</div>
     <div id="create-plist" style="display:flex;flex-direction:column;gap:7px"></div>
   </div>
@@ -602,6 +606,10 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
       </button>
     </div>
   </div>
+  <div>
+    <div class="section-label">หมวดหมู่</div>
+    <div id="solo-cat-chips" style="display:flex;flex-wrap:wrap;gap:7px"></div>
+  </div>
   <div class="btn-stack">
     <button class="btn btn-purple" onclick="startSolo()">▶ เริ่มเลย</button>
     <button class="btn btn-ghost"  onclick="showScreen('s-home')">ย้อนกลับ</button>
@@ -692,6 +700,7 @@ const db   = firebase.database();
 let allQ      = [];
 let hardQ     = [];
 let gameMode  = 'normal';  // multiplayer mode selection
+let selectedCats = new Set();   // empty = all categories
 let myUid     = null;
 let myName    = '';
 let myAvatar  = '🦊';
@@ -763,6 +772,14 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id)?.classList.add('active');
   window.scrollTo(0,0);
+  if (id === 's-solo-setup') {
+    soloSelectedCats = new Set();
+    renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats, function(key){
+      if(key==='__all__'){ soloSelectedCats.clear(); }
+      else { if(soloSelectedCats.has(key)) soloSelectedCats.delete(key); else soloSelectedCats.add(key); }
+      renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats,arguments.callee);
+    });
+  }
 }
 
 function goHome() {
@@ -785,10 +802,42 @@ function selectGameMode(m, el) {
 }
 
 let soloMode = 'normal';
+let soloSelectedCats = new Set();  // empty = all categories
+
+function renderCatChips(pool, containerId, catsSet, onToggle) {
+  const cats = [...new Set(pool.map(q=>q.anime))].sort();
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  const makeChip = (label, key) => {
+    const active = key === '__all__' ? catsSet.size === 0 : catsSet.has(key);
+    return `<button class="btn btn-ghost btn-sm${active?' active-round':''}"
+      onclick="(${onToggle.toString()})('${key}')" style="font-size:.78rem;padding:7px 12px">${label}</button>`;
+  };
+  wrap.innerHTML = makeChip('ทั้งหมด', '__all__') + cats.map(c=>makeChip(c,c)).join('');
+}
+
+function selectGameMode(m, el) {
+  gameMode = m;
+  selectedCats = new Set();
+  document.querySelectorAll('.mode-opt').forEach(e=>e.classList.remove('active-round'));
+  el.classList.add('active-round');
+  renderCatChips(gameMode==='hard'?hardQ:allQ, 'mp-cat-chips', selectedCats, function(key){
+    if(key==='__all__'){ selectedCats.clear(); }
+    else { if(selectedCats.has(key)) selectedCats.delete(key); else selectedCats.add(key); }
+    renderCatChips(gameMode==='hard'?hardQ:allQ,'mp-cat-chips',selectedCats,arguments.callee);
+  });
+}
+
 function selectSoloMode(m, el) {
   soloMode = m;
+  soloSelectedCats = new Set();
   document.querySelectorAll('.solo-mode-opt').forEach(e=>e.classList.remove('active-round'));
   el.classList.add('active-round');
+  renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats, function(key){
+    if(key==='__all__'){ soloSelectedCats.clear(); }
+    else { if(soloSelectedCats.has(key)) soloSelectedCats.delete(key); else soloSelectedCats.add(key); }
+    renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats,arguments.callee);
+  });
 }
 
 // ════════════════════════════════════ CREATE ROOM ════
@@ -829,6 +878,12 @@ async function initCreateRoom() {
   });
   roomRef.onDisconnect().remove();
   roomRef.on('value', snap => { roomData = snap.val(); if (!roomData) { goHome(); return; } syncState(); });
+  selectedCats = new Set();
+  renderCatChips(gameMode==='hard'?hardQ:allQ,'mp-cat-chips',selectedCats, function(key){
+    if(key==='__all__'){ selectedCats.clear(); }
+    else { if(selectedCats.has(key)) selectedCats.delete(key); else selectedCats.add(key); }
+    renderCatChips(gameMode==='hard'?hardQ:allQ,'mp-cat-chips',selectedCats,arguments.callee);
+  });
   showScreen('s-create');
 }
 
@@ -916,7 +971,8 @@ function hostStart() {
   if (!isHost || !allQ.length) return;
   const players = roomData?.players || {};
   const uids    = Object.keys(players);
-  const qPool   = gameMode === 'hard' ? hardQ : allQ;
+  const basePool = gameMode === 'hard' ? hardQ : allQ;
+  const qPool   = selectedCats.size > 0 ? basePool.filter(q=>selectedCats.has(q.anime)) : basePool;
   const pool    = shuffle([...qPool]);
   const qOrder  = pool.slice(0, numRounds).map(q=>q.id);
   const tOrder  = shuffle([...uids]);
@@ -1445,7 +1501,8 @@ function selectSoloRounds(n, el) {
 
 function startSolo() {
   soloScore = 0; soloRound = 0;
-  const pool    = soloMode === 'hard' ? hardQ : allQ;
+  const basePool = soloMode === 'hard' ? hardQ : allQ;
+  const pool    = soloSelectedCats.size > 0 ? basePool.filter(q=>soloSelectedCats.has(q.anime)) : basePool;
   soloQuestions = shuffle([...pool]).slice(0, Math.min(soloNumRounds, pool.length));
   startSoloRound();
 }
