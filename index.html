@@ -445,7 +445,7 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
       </div>
     </div>
     <div class="card" style="font-size:.82rem;line-height:1.7;color:var(--muted)">
-      <span style="color:var(--text);font-weight:600">วิธีเล่น:</span> แต่ละรอบมีตัวละครให้ทาย · กดสุ่มการ์ดทีละใบ · ใบ 👀 ให้แอบดูข้อมูลเพื่อน · ใครรู้เร็วตอบได้ก่อน
+      <span style="color:var(--text);font-weight:600">วิธีเล่น:</span> แต่ละรอบมีตัวละครให้ทาย · กดสุ่มการ์ดทีละใบ · ใบ 👀 ให้แอบดูข้อมูลเพื่อน · ใครรู้เร็วตอบได้ก่อน · ตอบจากการ์ดใบเดียวได้ 3 แต้ม · ตอบผิด −1 แต้ม
     </div>
     <div class="btn-stack" style="padding-top:4px">
       <button class="btn btn-purple" onclick="showScreen('s-solo-setup')">🎮 เล่นคนเดียว</button>
@@ -1088,7 +1088,7 @@ function renderPlaying() {
   const drawnCount = cr?.drawnCounts?.[myUid] || 0;
 
   // Score zone
-  const pts = drawnCount <= 2 ? 3 : drawnCount <= 4 ? 2 : 1;
+  const pts = drawnCount <= 1 ? 3 : drawnCount <= 3 ? 2 : 1;
   const ptsClass = `pts-${pts}`;
   const ptsLabel = pts === 3 ? '🌟 ตอบได้ 3 แต้ม' : pts === 2 ? '⭐ ตอบได้ 2 แต้ม' : '✦ ตอบได้ 1 แต้ม';
   const ptsBadge = drawnCount > 0 ? `<span class="pts-badge ${ptsClass}">${ptsLabel}</span>` : '';
@@ -1285,7 +1285,7 @@ function openAnswerModal() {
   if (!_ansCache || _ansCache.qId !== qId) {
     const sameAnime  = shuffle(pool.filter(x=>x.id!==q.id && x.anime===q.anime));
     const otherAnime = shuffle(pool.filter(x=>x.id!==q.id && x.anime!==q.anime));
-    const wrong = [...sameAnime, ...otherAnime].slice(0,3).map(x=>x.answer);
+    const wrong = [...sameAnime, ...otherAnime].slice(0,5).map(x=>x.answer);
     _ansCache = { qId, opts: shuffle([q.answer, ...wrong]) };
   }
   const opts = _ansCache.opts;
@@ -1310,7 +1310,7 @@ async function submitAnswer(selected, correct) {
     // Guard race condition: someone else may have already answered
     if (roomData?.phase !== 'playing') { setTimeout(()=>closeModal('m-answer'), 900); return; }
     const drawnCount = cr?.drawnCounts?.[myUid] || 0;
-    const pts        = drawnCount <= 2 ? 3 : drawnCount <= 4 ? 2 : 1;
+    const pts        = drawnCount <= 1 ? 3 : drawnCount <= 3 ? 2 : 1;
     const newScore   = (roomData?.players?.[myUid]?.score||0) + pts;
 
     setTimeout(async ()=>{
@@ -1327,7 +1327,12 @@ async function submitAnswer(selected, correct) {
     setTimeout(async ()=>{
       closeModal('m-answer');
       if (roomData?.phase !== 'playing') return;
-      await roomRef.child(`currentRound/eliminated/${myUid}`).set(true);
+      const curScore = roomData?.players?.[myUid]?.score || 0;
+      await roomRef.update({
+        [`currentRound/eliminated/${myUid}`]: true,
+        ...(curScore > 0 ? { [`players/${myUid}/score`]: curScore - 1 } : {})
+      });
+      if (curScore > 0) showToast('ตอบผิด −1 แต้ม');
       // Check if all eliminated
       const players  = roomData?.players || {};
       const allElim  = Object.keys(players).every(uid=>roomData?.currentRound?.eliminated?.[uid]||uid===myUid);
@@ -1380,7 +1385,7 @@ function showReveal() {
 
   const winner    = cr?.winner ? players[cr.winner] : null;
   const winCount  = cr?.winnerCount || 0;
-  const pts       = winCount <= 2 ? 3 : winCount <= 4 ? 2 : 1;
+  const pts       = winCount <= 1 ? 3 : winCount <= 3 ? 2 : 1;
   const ptsCls    = pts===3?'pts-3':pts===2?'pts-2':'pts-1';
 
   const nextBtn = isHost
@@ -1550,7 +1555,7 @@ function renderSoloPlay() {
 
   // Solo score zone
   const soloDrawn = soloHand.length;
-  const soloPts = soloDrawn <= 2 ? 3 : soloDrawn <= 4 ? 2 : 1;
+  const soloPts = soloDrawn <= 1 ? 3 : soloDrawn <= 3 ? 2 : 1;
   const soloPtsClass = `pts-${soloPts}`;
   const soloPtsLabel = soloPts === 3 ? '🌟 ตอบได้ 3 แต้ม' : soloPts === 2 ? '⭐ ตอบได้ 2 แต้ม' : '✦ ตอบได้ 1 แต้ม';
   const soloPtsBadge = soloDrawn > 0 ? `<span class="pts-badge ${soloPtsClass}">${soloPtsLabel}</span>` : '';
@@ -1623,7 +1628,7 @@ function openSoloAnswerModal() {
   if (!_ansCache || _ansCache.qId !== q.id) {
     const sameAnime  = shuffle(pool.filter(x=>x.id!==q.id && x.anime===q.anime));
     const otherAnime = shuffle(pool.filter(x=>x.id!==q.id && x.anime!==q.anime));
-    const wrong = [...sameAnime, ...otherAnime].slice(0,3).map(x=>x.answer);
+    const wrong = [...sameAnime, ...otherAnime].slice(0,5).map(x=>x.answer);
     _ansCache = { qId: q.id, opts: shuffle([q.answer, ...wrong]) };
   }
   const opts = _ansCache.opts;
@@ -1645,10 +1650,11 @@ function submitSoloAnswer(selectedIdx, correctIdx, tok) {
     if (tok !== _soloToken) return;  // stale callback — new round already started
     closeModal('m-answer');
     if (selectedIdx === correctIdx) {
-      const pts = soloHand.length <= 2 ? 3 : soloHand.length <= 4 ? 2 : 1;
+      const pts = soloHand.length <= 1 ? 3 : soloHand.length <= 3 ? 2 : 1;
       soloScore += pts;
       showSoloReveal(pts);
     } else {
+      if (soloScore > 0) { soloScore -= 1; showToast('ตอบผิด −1 แต้ม'); }
       soloElim = true;
       renderSoloPlay();
     }
