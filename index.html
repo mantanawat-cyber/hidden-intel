@@ -74,9 +74,9 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 .player-score{margin-left:auto;font-size:.88rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
 
 /* ── PLAYING CARD ── */
-.play-card-wrap{flex-shrink:0;width:80px;perspective:720px}
+.play-card-wrap{flex-shrink:0;width:100px;perspective:900px}
 .play-card-inner{
-  position:relative;width:80px;height:112px;
+  position:relative;width:100px;height:140px;
   transform-style:preserve-3d;
   transition:transform .6s cubic-bezier(.25,.46,.45,.94);
   filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))
@@ -188,17 +188,17 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 .type-medium::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
 .type-hard::before  {background:linear-gradient(90deg,#dc2626,#f87171)}
 .type-spy::before   {background:linear-gradient(90deg,#7c3aed,#a78bfa)}
-.card-inner-content{display:flex;flex-direction:column;padding:7px 8px 8px;flex:1;overflow:hidden}
+.card-inner-content{display:flex;flex-direction:column;padding:8px 10px 10px;flex:1;overflow:hidden}
 .card-type-label{
-  font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
-  padding:2px 6px;border-radius:4px;width:fit-content;line-height:1.4
+  font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+  padding:2px 7px;border-radius:4px;width:fit-content;line-height:1.4
 }
 .type-easy  .card-type-label{background:rgba(22,163,74,.22);color:#4ade80}
 .type-medium .card-type-label{background:rgba(217,119,6,.18);color:#fbbf24}
 .type-hard  .card-type-label{background:rgba(220,38,38,.18);color:#f87171}
 .type-spy   .card-type-label{background:rgba(124,58,237,.22);color:#a78bfa}
-.card-label{font-size:.62rem;color:var(--muted);margin-top:4px;font-weight:600;letter-spacing:.03em}
-.card-text{font-size:.72rem;line-height:1.45;color:var(--text);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.card-label{font-size:.72rem;color:var(--muted);margin-top:5px;font-weight:600;letter-spacing:.03em}
+.card-text{font-size:.82rem;line-height:1.45;color:var(--text);margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
 .hand-card-wrap.tappable{cursor:pointer}
 .hand-card-wrap.tappable:active{opacity:.8}
 .card-read-more{font-size:.58rem;color:var(--muted);margin-top:3px;opacity:.6}
@@ -213,7 +213,7 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 
 /* ── Hand card (front face, always visible) ── */
 .hand-card-wrap{
-  flex-shrink:0;width:90px;min-height:126px;border-radius:14px;border:2px solid;
+  flex-shrink:0;width:115px;min-height:160px;border-radius:14px;border:2px solid;
   overflow:hidden;display:flex;flex-direction:column;cursor:default;
   scroll-snap-align:start;position:relative;
 }
@@ -269,9 +269,9 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 .deck-hand-row .hand-scroll{flex:1;min-width:0}
 
 /* ── Deck pile ── */
-.deck-pile{position:relative;width:90px;min-height:126px;cursor:pointer;flex-shrink:0}
+.deck-pile{position:relative;width:115px;min-height:160px;cursor:pointer;flex-shrink:0}
 .deck-pile-card{
-  position:absolute;width:90px;height:100%;
+  position:absolute;width:115px;height:100%;
   background:linear-gradient(155deg,#200848,#0e1744,#071633);
   border:2px solid rgba(201,162,39,.5);
   border-radius:14px;
