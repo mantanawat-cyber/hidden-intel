@@ -714,7 +714,7 @@ let myDeck      = [];
 let myHand      = [];
 let spyCardUsed = false;
 let _newCardIdx = -1;
-let _ansCache   = null;  // {qId, opts} — locks choices per question so they can't be probed by reopening
+let _ansCache   = null;  // {key, qId, opts} — locks choices per question + hand size so reopening can't reshuffle them
 
 const AVATARS   = ['🦊','🐼','🐯','🐸','🐺','🦁','🐧','🦋','🐙','🦄'];
 const AV_COLORS = ['#2d1b4e','#1b2d4e','#1b4e2d','#4e2d1b','#4e1b2d','#2d4e1b','#1b4e4e','#4e4e1b','#1b1b4e','#4e1b4e'];
@@ -1263,6 +1263,16 @@ function removeSpyCard() {
 }
 
 // ════════════════════════════════════ ANSWER ════
+// Decoys = same-series characters that the drawn cards also describe (card.fits), most matches first
+function pickDecoys(q, pool, hand, n = 5) {
+  const score = {};
+  hand.forEach(c => (c?.fits || []).forEach(id => { score[id] = (score[id] || 0) + 1; }));
+  const byScore = arr => shuffle(arr).sort((a, b) => (score[b.id] || 0) - (score[a.id] || 0));
+  const same  = byScore(pool.filter(x => x.id !== q.id && x.anime === q.anime));
+  const other = shuffle(pool.filter(x => x.id !== q.id && x.anime !== q.anime));
+  return [...same, ...other].slice(0, n).map(x => x.answer);
+}
+
 function openAnswerModal() {
   const cr = roomData?.currentRound;
   if (cr?.eliminated?.[myUid]) return;
@@ -1281,12 +1291,10 @@ function openAnswerModal() {
     badge.textContent   = q.anime;
   }
 
-  // Lock choices per question — prevents probing by repeated open/close
-  if (!_ansCache || _ansCache.qId !== qId) {
-    const sameAnime  = shuffle(pool.filter(x=>x.id!==q.id && x.anime===q.anime));
-    const otherAnime = shuffle(pool.filter(x=>x.id!==q.id && x.anime!==q.anime));
-    const wrong = [...sameAnime, ...otherAnime].slice(0,5).map(x=>x.answer);
-    _ansCache = { qId, opts: shuffle([q.answer, ...wrong]) };
+  // Lock choices per question + hand size — reopening doesn't reshuffle, drawing more does
+  const handKey = `${qId}:${myHand.length}`;
+  if (!_ansCache || _ansCache.key !== handKey) {
+    _ansCache = { key: handKey, qId, opts: shuffle([q.answer, ...pickDecoys(q, pool, myHand)]) };
   }
   const opts = _ansCache.opts;
 
@@ -1625,11 +1633,9 @@ function openSoloAnswerModal() {
     badge.textContent   = q.anime;
   }
 
-  if (!_ansCache || _ansCache.qId !== q.id) {
-    const sameAnime  = shuffle(pool.filter(x=>x.id!==q.id && x.anime===q.anime));
-    const otherAnime = shuffle(pool.filter(x=>x.id!==q.id && x.anime!==q.anime));
-    const wrong = [...sameAnime, ...otherAnime].slice(0,5).map(x=>x.answer);
-    _ansCache = { qId: q.id, opts: shuffle([q.answer, ...wrong]) };
+  const handKey = `${q.id}:${soloHand.length}`;
+  if (!_ansCache || _ansCache.key !== handKey) {
+    _ansCache = { key: handKey, qId: q.id, opts: shuffle([q.answer, ...pickDecoys(q, pool, soloHand)]) };
   }
   const opts = _ansCache.opts;
   const correctIdx = opts.indexOf(q.answer);
