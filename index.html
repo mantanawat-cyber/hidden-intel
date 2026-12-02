@@ -714,7 +714,7 @@ let myDeck      = [];
 let myHand      = [];
 let spyCardUsed = false;
 let _newCardIdx = -1;
-let _ansCache   = null;  // {key, qId, opts} — locks choices per question + hand size so reopening can't reshuffle them
+let _ansCache   = null;  // {qId, opts}
 
 const AVATARS   = ['🦊','🐼','🐯','🐸','🐺','🦁','🐧','🦋','🐙','🦄'];
 const AV_COLORS = ['#2d1b4e','#1b2d4e','#1b4e2d','#4e2d1b','#4e1b2d','#2d4e1b','#1b4e4e','#4e4e1b','#1b1b4e','#4e1b4e'];
@@ -1263,14 +1263,28 @@ function removeSpyCard() {
 }
 
 // ════════════════════════════════════ ANSWER ════
-// Decoys = same-series characters that the drawn cards also describe (card.fits), most matches first
-function pickDecoys(q, pool, hand, n = 5) {
+function seededRand(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+}
+function seededShuffle(arr, rand) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// Choices are fixed per question (seeded, independent of drawn cards) so comparing
+// options across draws or reloads can't reveal the answer. Decoys = same-series
+// characters sharing the most of the answer's cards (card.fits).
+function buildChoices(q, pool, seed, n = 5) {
+  const rand  = seededRand(`${seed}:${q.id}`);
   const score = {};
-  hand.forEach(c => (c?.fits || []).forEach(id => { score[id] = (score[id] || 0) + 1; }));
-  const byScore = arr => shuffle(arr).sort((a, b) => (score[b.id] || 0) - (score[a.id] || 0));
-  const same  = byScore(pool.filter(x => x.id !== q.id && x.anime === q.anime));
-  const other = shuffle(pool.filter(x => x.id !== q.id && x.anime !== q.anime));
-  return [...same, ...other].slice(0, n).map(x => x.answer);
+  q.cards.forEach(c => (c.fits || []).forEach(id => { score[id] = (score[id] || 0) + 1; }));
+  const same  = seededShuffle(pool.filter(x => x.id !== q.id && x.anime === q.anime), rand)
+                  .sort((a, b) => (score[b.id] || 0) - (score[a.id] || 0));
+  const other = seededShuffle(pool.filter(x => x.id !== q.id && x.anime !== q.anime), rand);
+  const decoys = [...same, ...other].slice(0, n).map(x => x.answer);
+  return seededShuffle([q.answer, ...decoys], rand);
 }
 
 function openAnswerModal() {
@@ -1291,10 +1305,8 @@ function openAnswerModal() {
     badge.textContent   = q.anime;
   }
 
-  // Lock choices per question + hand size — reopening doesn't reshuffle, drawing more does
-  const handKey = `${qId}:${myHand.length}`;
-  if (!_ansCache || _ansCache.key !== handKey) {
-    _ansCache = { key: handKey, qId, opts: shuffle([q.answer, ...pickDecoys(q, pool, myHand)]) };
+  if (!_ansCache || _ansCache.qId !== qId) {
+    _ansCache = { qId, opts: buildChoices(q, pool, roomId) };
   }
   const opts = _ansCache.opts;
 
@@ -1500,6 +1512,7 @@ let soloScore     = 0;
 let soloRound     = 0;
 let soloNumRounds = 3;
 let soloQuestions = [];
+let soloSeed      = '';
 let soloDeck      = [];
 let soloHand      = [];
 let soloElim      = false;
@@ -1514,6 +1527,7 @@ function selectSoloRounds(n, el) {
 
 function startSolo() {
   soloScore = 0; soloRound = 0;
+  soloSeed  = String(Math.random());
   const basePool = soloMode === 'hard' ? hardQ : allQ;
   const pool    = soloSelectedCats.size > 0 ? basePool.filter(q=>soloSelectedCats.has(q.anime)) : basePool;
   soloQuestions = shuffle([...pool]).slice(0, Math.min(soloNumRounds, pool.length));
@@ -1633,9 +1647,8 @@ function openSoloAnswerModal() {
     badge.textContent   = q.anime;
   }
 
-  const handKey = `${q.id}:${soloHand.length}`;
-  if (!_ansCache || _ansCache.key !== handKey) {
-    _ansCache = { key: handKey, qId: q.id, opts: shuffle([q.answer, ...pickDecoys(q, pool, soloHand)]) };
+  if (!_ansCache || _ansCache.qId !== q.id) {
+    _ansCache = { qId: q.id, opts: buildChoices(q, pool, soloSeed) };
   }
   const opts = _ansCache.opts;
   const correctIdx = opts.indexOf(q.answer);
