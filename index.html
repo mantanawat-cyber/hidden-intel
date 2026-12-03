@@ -1068,7 +1068,7 @@ function hostStart() {
 
   // Build decks for each player (same card pool, different shuffle)
   const decks = {};
-  uids.forEach(uid => { decks[uid] = shuffle([0,1,2,3,4,5,6,7,8,9]); });
+  uids.forEach(uid => { decks[uid] = tieredDeck(true); });
 
   roomRef.update({
     phase: 'playing',
@@ -1092,7 +1092,7 @@ function hostStart() {
 function initRoundClient() {
   const cr  = roomData?.currentRound;
   if (!cr) return;
-  const deckIndices  = cr.decks?.[myUid] || shuffle([0,1,2,3,4,5,6,7,8,9]);
+  const deckIndices  = cr.decks?.[myUid] || tieredDeck(true);
   const drawnCount   = cr.drawnCounts?.[myUid] || 0;
   // Skip already-drawn cards so player can't redraw after refresh
   myDeck = deckIndices.slice(drawnCount);
@@ -1557,7 +1557,7 @@ async function hostNextRound() {
   const players = roomData?.players || {};
   const uids    = Object.keys(players);
   const decks   = {};
-  uids.forEach(uid=>{ decks[uid]=shuffle([0,1,2,3,4,5,6,7,8,9]); });
+  uids.forEach(uid=>{ decks[uid]=tieredDeck(true); });
   const tOrder  = shuffle([...uids]);
   await roomRef.update({
     phase: 'playing',
@@ -1627,7 +1627,7 @@ function startSolo() {
 function startSoloRound() {
   _soloToken++;  // cancel any stale answer timeouts from previous round
   _ansCache = null;
-  soloDeck = shuffle([0,1,2,3,4,5,6,7]);  // 8 info cards, no spy
+  soloDeck = tieredDeck(false);
   soloHand = []; soloElim = false; _soloNewIdx = -1;
   renderSoloPlay();
   showScreen('s-solo-play');
@@ -1833,6 +1833,13 @@ function showSoloEnd() {
 }
 
 // ════════════════════════════════════ UTILS ════
+// Draw order: easy cards first, then medium, then hard (random within each tier).
+// Spy cards (index 8, 9) are slipped in anywhere after the first card.
+function tieredDeck(withSpy) {
+  const deck = [...shuffle([0,1,2]), ...shuffle([3,4,5]), ...shuffle([6,7])];
+  if (withSpy) [8, 9].forEach(i => deck.splice(1 + Math.floor(Math.random() * deck.length), 0, i));
+  return deck;
+}
 function shuffle(arr) {
   const a=[...arr];
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]; }
