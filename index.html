@@ -247,6 +247,13 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 .spark{position:fixed;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:999;animation:spark .7s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 
+/* Category picker */
+.cat-picker{display:flex;flex-direction:column;gap:10px}
+.cat-group{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--border)}
+.cat-row{display:flex;flex-wrap:wrap;gap:7px}
+.cat-chip{font-size:.78rem;padding:7px 12px}
+.cat-group-chip{font-weight:800}
+
 /* Reveal: cards flip in one by one */
 @keyframes reveal-flip{0%{opacity:0;transform:perspective(600px) rotateX(-80deg)}60%{opacity:1;transform:perspective(600px) rotateX(10deg)}100%{opacity:1;transform:none}}
 
@@ -481,7 +488,7 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
       <div class="hero-content">
         <span class="hero-emoji">🎴</span>
         <div class="hero-title">Hidden Intel</div>
-        <div class="hero-tagline">สุ่มการ์ด · รวบข้อมูล · แอบดูเพื่อน · ทายตัวละครอนิเมะ</div>
+        <div class="hero-tagline">สุ่มการ์ด · รวบข้อมูล · แอบดูเพื่อน · ทายตัวละครอนิเมะและสัตว์</div>
       </div>
     </div>
     <div class="card" style="font-size:.82rem;line-height:1.7;color:var(--muted)">
@@ -548,7 +555,7 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
   </div>
   <div>
     <div class="section-label">หมวดหมู่</div>
-    <div id="mp-cat-chips" style="display:flex;flex-wrap:wrap;gap:7px"></div>
+    <div id="mp-cat-chips" class="cat-picker"></div>
   </div>
   <div>
     <div class="section-label">ผู้เล่น (<span id="create-pcount">0</span>)</div>
@@ -616,7 +623,7 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 <div id="s-solo-setup" class="screen">
   <div class="title" style="font-size:1.4rem">🎮 เล่นคนเดียว</div>
   <div class="card" style="font-size:.82rem;line-height:1.7;color:var(--muted)">
-    สุ่มการ์ดทีละใบ · รวบข้อมูล · ทายตัวละครอนิเมะ · ยิ่งทายเร็วยิ่งได้แต้มมาก
+    สุ่มการ์ดทีละใบ · รวบข้อมูล · ทายตัวละครอนิเมะและสัตว์ · ยิ่งทายเร็วยิ่งได้แต้มมาก
   </div>
   <div>
     <div class="section-label">จำนวนรอบ</div>
@@ -648,7 +655,7 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
   </div>
   <div>
     <div class="section-label">หมวดหมู่</div>
-    <div id="solo-cat-chips" style="display:flex;flex-wrap:wrap;gap:7px"></div>
+    <div id="solo-cat-chips" class="cat-picker"></div>
   </div>
   <div class="btn-stack">
     <button class="btn btn-purple" onclick="startSolo()">▶ เริ่มเลย</button>
@@ -849,12 +856,8 @@ function showScreen(id) {
   document.getElementById(id)?.classList.add('active');
   window.scrollTo(0,0);
   if (id === 's-solo-setup') {
-    soloSelectedCats = new Set();
-    renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats, function(key){
-      if(key==='__all__'){ soloSelectedCats.clear(); }
-      else { if(soloSelectedCats.has(key)) soloSelectedCats.delete(key); else soloSelectedCats.add(key); }
-      renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats,arguments.callee);
-    });
+    soloSelectedCats.clear();
+    renderCatChips('solo');
   }
 }
 
@@ -871,49 +874,63 @@ function selectRounds(n, el) {
   if (roomRef) roomRef.update({ numRounds: n });
 }
 
-function selectGameMode(m, el) {
-  gameMode = m;
-  document.querySelectorAll('.mode-opt').forEach(e=>e.classList.remove('active-round'));
-  el.classList.add('active-round');
-}
-
 let soloMode = 'normal';
 let soloSelectedCats = new Set();  // empty = all categories
 
-function renderCatChips(pool, containerId, catsSet, onToggle) {
-  const cats = [...new Set(pool.map(q=>q.anime))].sort();
-  const wrap = document.getElementById(containerId);
+// ════════════════════════════════════ CATEGORY PICKER ════
+const groupOf   = q => q.group || 'อนิเมะ';
+const GROUP_ICON = { 'อนิเมะ': '🎴', 'สัตว์': '🐾' };
+const playTitle  = q => groupOf(q) === 'สัตว์' ? '🐾 ทายชื่อสัตว์' : '🎴 ทายตัวละครอนิเมะ';
+const catPickers = {
+  mp:   { el: 'mp-cat-chips',   pool: () => gameMode === 'hard' ? hardQ : allQ, set: () => selectedCats },
+  solo: { el: 'solo-cat-chips', pool: () => soloMode === 'hard' ? hardQ : allQ, set: () => soloSelectedCats },
+};
+const catsInGroup = (pool, g) => [...new Set(pool.filter(q => groupOf(q) === g).map(q => q.anime))].sort();
+
+function renderCatChips(which) {
+  const p = catPickers[which], wrap = document.getElementById(p.el);
   if (!wrap) return;
-  const makeChip = (label, key) => {
-    const active = key === '__all__' ? catsSet.size === 0 : catsSet.has(key);
-    return `<button class="btn btn-ghost btn-sm${active?' active-round':''}"
-      onclick="(${onToggle.toString()})('${key}')" style="font-size:.78rem;padding:7px 12px">${label}</button>`;
-  };
-  wrap.innerHTML = makeChip('ทั้งหมด', '__all__') + cats.map(c=>makeChip(c,c)).join('');
+  const set = p.set(), pool = p.pool();
+  const groups = [...new Set(pool.map(groupOf))];
+  const arg = s => `'${String(s).replace(/'/g, "\\'")}'`;
+  const chip = (label, call, active, cls = '') =>
+    `<button class="btn btn-ghost btn-sm cat-chip${cls}${active ? ' active-round' : ''}" onclick="toggleCat('${which}',${call})">${label}</button>`;
+  wrap.innerHTML =
+    `<div class="cat-row">${chip('ทั้งหมด', "'all'", set.size === 0)}</div>` +
+    groups.map(g => {
+      const cats = catsInGroup(pool, g);
+      return `<div class="cat-group">
+        <div class="cat-row">${chip(`${GROUP_ICON[g] || '📁'} ${esc(g)} ทั้งกลุ่ม`, `'group',${arg(g)}`, cats.every(c => set.has(c)), ' cat-group-chip')}</div>
+        <div class="cat-row">${cats.map(c => chip(esc(c), `'cat',${arg(c)}`, set.has(c))).join('')}</div>
+      </div>`;
+    }).join('');
+}
+
+function toggleCat(which, kind, val) {
+  const p = catPickers[which], set = p.set();
+  if (kind === 'all') set.clear();
+  else if (kind === 'cat') set.has(val) ? set.delete(val) : set.add(val);
+  else {
+    const cats = catsInGroup(p.pool(), val), allOn = cats.every(c => set.has(c));
+    cats.forEach(c => allOn ? set.delete(c) : set.add(c));
+  }
+  renderCatChips(which);
 }
 
 function selectGameMode(m, el) {
   gameMode = m;
-  selectedCats = new Set();
+  selectedCats.clear();
   document.querySelectorAll('.mode-opt').forEach(e=>e.classList.remove('active-round'));
   el.classList.add('active-round');
-  renderCatChips(gameMode==='hard'?hardQ:allQ, 'mp-cat-chips', selectedCats, function(key){
-    if(key==='__all__'){ selectedCats.clear(); }
-    else { if(selectedCats.has(key)) selectedCats.delete(key); else selectedCats.add(key); }
-    renderCatChips(gameMode==='hard'?hardQ:allQ,'mp-cat-chips',selectedCats,arguments.callee);
-  });
+  renderCatChips('mp');
 }
 
 function selectSoloMode(m, el) {
   soloMode = m;
-  soloSelectedCats = new Set();
+  soloSelectedCats.clear();
   document.querySelectorAll('.solo-mode-opt').forEach(e=>e.classList.remove('active-round'));
   el.classList.add('active-round');
-  renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats, function(key){
-    if(key==='__all__'){ soloSelectedCats.clear(); }
-    else { if(soloSelectedCats.has(key)) soloSelectedCats.delete(key); else soloSelectedCats.add(key); }
-    renderCatChips(soloMode==='hard'?hardQ:allQ,'solo-cat-chips',soloSelectedCats,arguments.callee);
-  });
+  renderCatChips('solo');
 }
 
 // ════════════════════════════════════ CREATE ROOM ════
@@ -954,12 +971,8 @@ async function initCreateRoom() {
   });
   roomRef.onDisconnect().remove();
   roomRef.on('value', snap => { roomData = snap.val(); if (!roomData) { goHome(); return; } syncState(); });
-  selectedCats = new Set();
-  renderCatChips(gameMode==='hard'?hardQ:allQ,'mp-cat-chips',selectedCats, function(key){
-    if(key==='__all__'){ selectedCats.clear(); }
-    else { if(selectedCats.has(key)) selectedCats.delete(key); else selectedCats.add(key); }
-    renderCatChips(gameMode==='hard'?hardQ:allQ,'mp-cat-chips',selectedCats,arguments.callee);
-  });
+  selectedCats.clear();
+  renderCatChips('mp');
   showScreen('s-create');
 }
 
@@ -1184,7 +1197,7 @@ function renderPlaying() {
     <div class="q-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <div style="display:flex;flex-direction:column;gap:5px">
         <div class="round-progress">${dotsHtml}<span style="font-size:.65rem;font-weight:700;color:var(--muted);margin-left:4px">รอบ ${qIdx+1}/${totalRounds}</span></div>
-        <div style="font-size:1rem;font-weight:800;color:var(--text)">🎴 ทายตัวละครอนิเมะ</div>
+        <div style="font-size:1rem;font-weight:800;color:var(--text)">${playTitle(q)}</div>
       </div>
       <div class="other-players" style="flex-shrink:0">${othersHtml}</div>
     </div>
@@ -1355,7 +1368,9 @@ function buildChoices(q, pool, seed, n = 5) {
   q.cards.forEach(c => (c.fits || []).forEach(id => { score[id] = (score[id] || 0) + 1; }));
   const same  = seededShuffle(pool.filter(x => x.id !== q.id && x.anime === q.anime), rand)
                   .sort((a, b) => (score[b.id] || 0) - (score[a.id] || 0));
-  const other = seededShuffle(pool.filter(x => x.id !== q.id && x.anime !== q.anime), rand);
+  const rest  = pool.filter(x => x.id !== q.id && x.anime !== q.anime);
+  const other = [...seededShuffle(rest.filter(x => groupOf(x) === groupOf(q)), rand),
+                 ...seededShuffle(rest.filter(x => groupOf(x) !== groupOf(q)), rand)];
   const decoys = [...same, ...other].slice(0, n).map(x => x.answer);
   return seededShuffle([q.answer, ...decoys], rand);
 }
@@ -1663,7 +1678,7 @@ function renderSoloPlay() {
     <div class="q-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <div style="display:flex;flex-direction:column;gap:5px">
         <div class="round-progress">${soloDotsHtml}<span style="font-size:.65rem;font-weight:700;color:var(--muted);margin-left:4px">รอบ ${soloRound+1}/${soloTotal}</span></div>
-        <div style="font-size:1rem;font-weight:800">🎴 ทายตัวละครอนิเมะ</div>
+        <div style="font-size:1rem;font-weight:800">${playTitle(q)}</div>
       </div>
       <div style="font-size:1.1rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums">${soloScore} pt</div>
     </div>

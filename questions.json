@@ -3,6 +3,7 @@
     "id": 1,
     "answer": "นารูโตะ อุซุมากิ",
     "anime": "Naruto",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -60,6 +61,7 @@
     "id": 10,
     "answer": "ซาสึเกะ อุชิฮะ",
     "anime": "Naruto",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -117,6 +119,7 @@
     "id": 11,
     "answer": "ซากุระ ฮารุโนะ",
     "anime": "Naruto",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -174,6 +177,7 @@
     "id": 12,
     "answer": "คาคาชิ ฮาตาเกะ",
     "anime": "Naruto",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -231,6 +235,7 @@
     "id": 2,
     "answer": "มังกี้ ดี. ลูฟี่",
     "anime": "One Piece",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -288,6 +293,7 @@
     "id": 13,
     "answer": "โรโรโนอา โซโร",
     "anime": "One Piece",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -345,6 +351,7 @@
     "id": 14,
     "answer": "นามิ",
     "anime": "One Piece",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -402,6 +409,7 @@
     "id": 3,
     "answer": "ซง โกกู",
     "anime": "Dragon Ball",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -459,6 +467,7 @@
     "id": 15,
     "answer": "เวเจต้า",
     "anime": "Dragon Ball",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -516,6 +525,7 @@
     "id": 16,
     "answer": "ซง โกฮัง",
     "anime": "Dragon Ball",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -573,6 +583,7 @@
     "id": 4,
     "answer": "อิชิโกะ คุโรซากิ",
     "anime": "Bleach",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -630,6 +641,7 @@
     "id": 17,
     "answer": "รุเกีย คุจิกิ",
     "anime": "Bleach",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -687,6 +699,7 @@
     "id": 18,
     "answer": "โซสุเกะ ไอเซ็น",
     "anime": "Bleach",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -744,6 +757,7 @@
     "id": 5,
     "answer": "ทันจิโร่ คามาโดะ",
     "anime": "Demon Slayer",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -801,6 +815,7 @@
     "id": 19,
     "answer": "เนสึโกะ คามาโดะ",
     "anime": "Demon Slayer",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -858,6 +873,7 @@
     "id": 20,
     "answer": "เซนิทสึ อากัตสึมะ",
     "anime": "Demon Slayer",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -915,6 +931,7 @@
     "id": 6,
     "answer": "โดราเอมอน",
     "anime": "Doraemon",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -972,6 +989,7 @@
     "id": 21,
     "answer": "โนบิตะ โนบิ",
     "anime": "Doraemon",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1029,6 +1047,7 @@
     "id": 22,
     "answer": "ชิซูกะ มิเนะโมโตะ",
     "anime": "Doraemon",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1086,6 +1105,7 @@
     "id": 7,
     "answer": "เอเรน เยเกอร์",
     "anime": "Attack on Titan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1143,6 +1163,7 @@
     "id": 23,
     "answer": "มิคาซะ แอ็คเคอร์แมน",
     "anime": "Attack on Titan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1200,6 +1221,7 @@
     "id": 24,
     "answer": "ลิวาย แอ็คเคอร์แมน",
     "anime": "Attack on Titan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1257,6 +1279,7 @@
     "id": 8,
     "answer": "ยูจิ อิทาโดริ",
     "anime": "Jujutsu Kaisen",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1314,6 +1337,7 @@
     "id": 25,
     "answer": "ซาโตรุ โกโจ",
     "anime": "Jujutsu Kaisen",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1371,6 +1395,7 @@
     "id": 26,
     "answer": "เมงุมิ ฟุชิกุโร",
     "anime": "Jujutsu Kaisen",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1428,6 +1453,7 @@
     "id": 9,
     "answer": "ล็อค ฟอร์เจอร์",
     "anime": "SPY×FAMILY",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1485,6 +1511,7 @@
     "id": 27,
     "answer": "ยอร์ ฟอร์เจอร์",
     "anime": "SPY×FAMILY",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1542,6 +1569,7 @@
     "id": 28,
     "answer": "อันยา ฟอร์เจอร์",
     "anime": "SPY×FAMILY",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1599,6 +1627,7 @@
     "id": 29,
     "answer": "โนะฮาร่า ชินโนะสุเกะ (ชินจัง)",
     "anime": "Crayon Shin-chan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1656,6 +1685,7 @@
     "id": 30,
     "answer": "โนะฮาร่า ฮิโรชิ",
     "anime": "Crayon Shin-chan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1713,6 +1743,7 @@
     "id": 31,
     "answer": "โนะฮาร่า มิซาเอะ",
     "anime": "Crayon Shin-chan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1770,6 +1801,7 @@
     "id": 32,
     "answer": "เอโดงาวะ โคนัน (คุโด้ ชินอิจิ)",
     "anime": "Detective Conan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1827,6 +1859,7 @@
     "id": 33,
     "answer": "ไฮบาระ ไอ (มิยาโนะ ชิโฮะ / เชอร์รี่)",
     "anime": "Detective Conan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
@@ -1884,6 +1917,7 @@
     "id": 34,
     "answer": "คุโรบะ ไคโตะ (จอมโจรคิด)",
     "anime": "Detective Conan",
+    "group": "อนิเมะ",
     "cards": [
       {
         "type": "easy",
