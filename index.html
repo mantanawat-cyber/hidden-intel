@@ -1241,6 +1241,12 @@ function initRoundClient() {
 }
 
 // ════════════════════════════════════ RENDER PLAYING ════
+// After re-rendering the hand: keep the scroll position, or jump to the newest card
+function keepHandScroll(sel, prev, toEnd) {
+  const sc = document.querySelector(sel + ' .hand-scroll');
+  if (sc) sc.scrollLeft = toEnd ? sc.scrollWidth : prev;
+}
+
 function renderPlaying() {
   const cr      = roomData?.currentRound;
   const players = roomData?.players || {};
@@ -1322,6 +1328,7 @@ function renderPlaying() {
       ? `<div class="turn-banner my-turn"><span>✦</span><span>${remaining>0?'เทิร์นของคุณ — กดสุ่มการ์ด':'เทิร์นของคุณ — กองหมดแล้ว'}</span></div>`
       : `<div class="turn-banner other-turn"><span>${turnPlayerAvatar}</span><span>รอ ${esc(turnPlayerName)} สุ่มการ์ด...</span></div>`;
 
+  const _sl1 = document.querySelector('#playing-content .hand-scroll')?.scrollLeft || 0;
   document.getElementById('playing-content').innerHTML = `
     <div class="q-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <div style="display:flex;flex-direction:column;gap:5px">
@@ -1358,6 +1365,8 @@ function renderPlaying() {
       ${isHost?`<button class="btn btn-ghost" style="font-size:.75rem;padding:8px;opacity:.35;margin-top:6px" onclick="hostSkipRound()">⏭ ข้ามรอบ (Host)</button>`:''}
     </div>
   `;
+  keepHandScroll('#playing-content', _sl1, _newCardIdx >= 0);
+  _newCardIdx = -1;  // deal animation plays once, not on later re-renders
 }
 
 // ════════════════════════════════════ DRAW CARD ════
@@ -1803,6 +1812,7 @@ function renderSoloPlay() {
     `<div class="rp-dot ${i < soloRound ? 'done' : i === soloRound ? 'current' : ''}"></div>`
   ).join('') + (soloTotal > 10 ? `<span style="font-size:.6rem;color:var(--muted)">+${soloTotal-10}</span>` : '');
 
+  const _sl2 = document.querySelector('#solo-play-content .hand-scroll')?.scrollLeft || 0;
   document.getElementById('solo-play-content').innerHTML = `
     <div class="q-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <div style="display:flex;flex-direction:column;gap:5px">
@@ -1831,6 +1841,8 @@ function renderSoloPlay() {
       ${soloElim?`<button class="btn btn-ghost" style="margin-top:8px" onclick="showSoloReveal()">ดูเฉลย ▶</button>`:''}
       <button class="btn btn-ghost" style="font-size:.75rem;padding:8px;opacity:.3;margin-top:6px" onclick="goHome()">ออกจากเกม</button>
     </div>`;
+  keepHandScroll('#solo-play-content', _sl2, _soloNewIdx >= 0);
+  _soloNewIdx = -1;  // deal animation plays once, not when returning from the answer modal
 }
 
 function soloDrawCard() {
