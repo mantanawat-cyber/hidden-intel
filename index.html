@@ -253,6 +253,10 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 @keyframes confetti-fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
 .win-flash{position:fixed;inset:0;z-index:997;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),transparent 65%);animation:win-flash .6s ease-out forwards}
 @keyframes win-flash{from{opacity:1}to{opacity:0}}
+.shake{animation:shake .45s ease-in-out}
+@keyframes shake{0%,100%{transform:none}15%{transform:translateX(-9px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.lose-flash{position:fixed;inset:0;z-index:1001;pointer-events:none;box-shadow:inset 0 0 70px 14px rgba(239,68,68,.75);animation:lose-flash .7s ease-out forwards}
+@keyframes lose-flash{from{opacity:1}to{opacity:0}}
 
 /* Category picker */
 .cat-picker{display:flex;flex-direction:column;gap:10px}
@@ -355,7 +359,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
 
 @media(prefers-reduced-motion:reduce){
   .card-new,.card-new::after,.hand-card-wrap.type-hard .card-inner-content::after,
-  .pts-stars .st,.choice-btn,.float-pts,.spark,.confetti,.win-flash,.reveal-row{animation:none!important}
+  .pts-stars .st,.choice-btn,.float-pts,.spark,.confetti,.win-flash,.lose-flash,.shake,.reveal-row{animation:none!important}
 }
 
 /* ── Hand card (front face, always visible) ── */
@@ -943,6 +947,14 @@ function celebrate(el) {
       (skin==='shojo' ? ';border-radius:50% 0;width:10px;height:10px' : '');
     document.body.appendChild(c); setTimeout(() => c.remove(), (t + .4) * 1000);
   }
+}
+
+function wrongFx() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  navigator.vibrate?.([40, 40, 40]);
+  const sheet = document.querySelector('#m-answer .modal-sheet');
+  if (sheet) { sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake'); setTimeout(() => sheet.classList.remove('shake'), 500); }
+  const f = document.createElement('div'); f.className = 'lose-flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 800);
 }
 
 function showToast(msg) {
@@ -1572,6 +1584,7 @@ async function submitAnswer(selected, correct) {
       });
     }, 900);
   } else {
+    wrongFx();
     setTimeout(async ()=>{
       closeModal('m-answer');
       if (roomData?.phase !== 'playing') return;
@@ -1892,7 +1905,7 @@ function submitSoloAnswer(selectedIdx, correctIdx, tok) {
   const btns = [...document.querySelectorAll('#answer-choices .choice-btn')];
   btns.forEach(b => b.disabled = true);
   btns[selectedIdx]?.classList.add(selectedIdx===correctIdx?'correct':'wrong');
-  if (selectedIdx !== correctIdx) btns[correctIdx]?.classList.add('correct');
+  if (selectedIdx !== correctIdx) { btns[correctIdx]?.classList.add('correct'); wrongFx(); }
   else { celebrate(btns[selectedIdx]); floatPts(`+${ptsFor(soloHand.length)}`); }
   setTimeout(()=>{
     if (tok !== _soloToken) return;  // stale callback — new round already started
