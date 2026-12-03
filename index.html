@@ -411,7 +411,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
 }
 
 /* ── Hand scroll ── */
-.hand-scroll{display:flex;gap:7px;overflow-x:auto;padding:6px 10px 8px 0;margin-top:-6px;scroll-padding-right:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.hand-scroll{display:flex;gap:7px;overflow-x:auto;padding:6px 10px 8px 0;margin-top:-6px;scroll-padding-right:10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .hand-scroll::-webkit-scrollbar{display:none}
 .hand-scroll .play-card-wrap,.hand-scroll .hand-card-wrap{scroll-snap-align:start}
 
@@ -1256,7 +1256,13 @@ function initRoundClient() {
 // After re-rendering the hand: keep the scroll position, or jump to the newest card
 function keepHandScroll(sel, prev, toEnd) {
   const sc = document.querySelector(sel + ' .hand-scroll');
-  if (sc) sc.scrollLeft = toEnd ? sc.scrollWidth : prev;
+  if (!sc) return;
+  sc.scrollLeft = toEnd ? sc.scrollWidth : prev;
+  if (!toEnd) return;
+  // Mobile browsers can snap back mid-animation when cards are drawn fast; re-pin to the end
+  const pin = () => { const cur = document.querySelector(sel + ' .hand-scroll'); if (cur) cur.scrollLeft = cur.scrollWidth; };
+  requestAnimationFrame(pin);
+  setTimeout(pin, 500);
 }
 
 function renderPlaying() {
