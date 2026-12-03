@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hidden Intel</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Kanit:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
+<script>try{var s=localStorage.getItem('ci-skin');if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <style>
 /* ── Tokens ── */
 :root {
@@ -257,6 +258,51 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 /* Reveal: cards flip in one by one */
 @keyframes reveal-flip{0%{opacity:0;transform:perspective(600px) rotateX(-80deg)}60%{opacity:1;transform:perspective(600px) rotateX(10deg)}100%{opacity:1;transform:none}}
 
+/* ── Theme picker ── */
+.skin-picker{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:6px}
+.skin-opt{padding:7px 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-family:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.skin-opt.on{border-color:var(--gold);color:var(--text)}
+
+/* ── Skin: shonen (action manga) ── */
+html[data-skin="shonen"]{--bg:#fff;--surface:#fff;--surface2:#fff;--border:#000;--text:#000;--muted:#444;
+  --purple:#000;--gold:#ff5a00;--red:#e8100a;--green:#0a8f3c;--c-easy:#0a8f3c;--c-medium:#ff8a00;--c-hard:#e8100a;--c-spy:#1d3fd1;color-scheme:light}
+html[data-skin="shonen"],html[data-skin="shonen"] body{background:repeating-conic-gradient(from 0deg at 50% 16%,rgba(0,0,0,.08) 0 1.2deg,transparent 1.2deg 6deg),#fff}
+html[data-skin="shonen"] .home-bg{display:none}
+html[data-skin="shonen"] #s-home{background-image:none}
+html[data-skin="shonen"] .hero-title{background:none;-webkit-text-fill-color:#000;font-family:'Chonburi','Kanit',serif;text-shadow:4px 4px 0 #ff5a00;transform:skew(-8deg)}
+html[data-skin="shonen"] .hero-emoji{filter:none}
+html[data-skin="shonen"] .hero-content::after{content:'ドン!';position:absolute;top:-4px;right:4px;font-size:2rem;font-weight:900;color:#e8100a;transform:rotate(14deg);-webkit-text-stroke:1.5px #000}
+html[data-skin="shonen"] .hf-card{background:#fff;border:3px solid #000;opacity:1}
+html[data-skin="shonen"] .btn{border:4px solid #000;border-radius:0;font-style:italic;font-weight:900;transform:skew(-6deg)}
+html[data-skin="shonen"] .btn:active{transform:skew(-6deg) scale(.97)}
+html[data-skin="shonen"] .btn-gold{background:#ff5a00;color:#fff;-webkit-text-stroke:.5px #000}
+html[data-skin="shonen"] .btn-purple{background:#000;color:#fff;box-shadow:6px 6px 0 #ff5a00}
+html[data-skin="shonen"] .btn-ghost,html[data-skin="shonen"] .btn-green{background:#fff;color:#000}
+html[data-skin="shonen"] .btn-sm{border-width:3px}
+html[data-skin="shonen"] .card,html[data-skin="shonen"] .q-box,html[data-skin="shonen"] .mode-card,html[data-skin="shonen"] .choice-btn,
+html[data-skin="shonen"] .turn-banner,html[data-skin="shonen"] .player-row,html[data-skin="shonen"] .input,html[data-skin="shonen"] .other-player-chip,
+html[data-skin="shonen"] .reveal-hero,html[data-skin="shonen"] .winner-banner,html[data-skin="shonen"] .no-winner-banner,html[data-skin="shonen"] .spy-info-panel{background:#fff;border:3px solid #000;border-radius:0}
+html[data-skin="shonen"] .turn-banner.my-turn{background:#000;color:#fff;animation:none;font-style:italic}
+html[data-skin="shonen"] .turn-banner.elim-turn{background:#ffe1df;color:#e8100a}
+html[data-skin="shonen"] .active-round{background:#ffe2cf!important;border-color:#000!important;color:#000!important}
+html[data-skin="shonen"] .modal-bg{background:rgba(0,0,0,.6);backdrop-filter:none}
+html[data-skin="shonen"] .modal-sheet{background:#fff;border-top:5px solid #000;border-radius:0}
+html[data-skin="shonen"] .hand-card-wrap{background:#fff;border:3px solid #000;border-radius:0}
+html[data-skin="shonen"] .hand-card-wrap .card-text{color:#000;font-weight:600}
+html[data-skin="shonen"] .deck-pile-card,html[data-skin="shonen"] .play-card-back-face,html[data-skin="shonen"] .card-flip-back,html[data-skin="shonen"] .spy-pick-card{
+  background:radial-gradient(circle,#fff 0 18%,transparent 19%),repeating-conic-gradient(#000 0 3deg,#fff 3deg 10deg);border:3px solid #000;border-radius:0}
+html[data-skin="shonen"] .deck-pile-card::before{border:none}
+html[data-skin="shonen"] .pce-wrap{background:#fff;border-radius:50%;border:3px solid #000;filter:grayscale(1) contrast(1.8)}
+html[data-skin="shonen"] .pcc{display:none}
+html[data-skin="shonen"] .deck-count-badge{background:#e8100a;color:#fff;border:2px solid #000;border-radius:0}
+html[data-skin="shonen"] .pts-stars .st{text-shadow:none}
+html[data-skin="shonen"] .rp-dot{border-radius:0}
+html[data-skin="shonen"] .rp-dot.current{background:#ff5a00;box-shadow:none}
+html[data-skin="shonen"] .rp-dot.done{background:#000}
+html[data-skin="shonen"] .float-pts{-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #000}
+html[data-skin="shonen"] .skin-opt{border:2px solid #000;border-radius:0;color:#000;font-style:italic}
+html[data-skin="shonen"] .skin-opt.on{background:#ff5a00;color:#fff}
+
 @media(prefers-reduced-motion:reduce){
   .card-new,.card-new::after,.hand-card-wrap.type-hard .card-inner-content::after,
   .pts-stars .st,.choice-btn,.float-pts,.spark,.reveal-row{animation:none!important}
@@ -498,6 +544,11 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
       <button class="btn btn-purple" onclick="showScreen('s-solo-setup')">🎮 เล่นคนเดียว</button>
       <button class="btn btn-ghost"  onclick="showScreen('s-host-setup')">👑 สร้างห้อง (Host)</button>
       <button class="btn btn-ghost"  onclick="showScreen('s-join')">🔑 เข้าร่วมห้อง</button>
+    </div>
+    <div class="skin-picker">
+      <span class="section-label" style="margin:0">ธีม</span>
+      <button class="skin-opt" data-skin="arcana" onclick="setSkin('arcana')">🔮 อาร์คานา</button>
+      <button class="skin-opt" data-skin="shonen" onclick="setSkin('shonen')">💥 โชเน็น</button>
     </div>
   </div>
 </div>
@@ -779,6 +830,18 @@ async function init() {
       showToast('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ลองรีเฟรชหน้า');
     });
 }
+
+function setSkin(name) {
+  if (name === 'arcana') delete document.documentElement.dataset.skin;
+  else document.documentElement.dataset.skin = name;
+  try { localStorage.setItem('ci-skin', name); } catch (e) {}
+  markSkin();
+}
+function markSkin() {
+  const cur = document.documentElement.dataset.skin || 'arcana';
+  document.querySelectorAll('.skin-opt').forEach(b => b.classList.toggle('on', b.dataset.skin === cur));
+}
+document.addEventListener('DOMContentLoaded', markSkin);
 
 const ptsFor = drawn => drawn <= 1 ? 3 : drawn <= 3 ? 2 : 1;
 const _starsShown = {};
