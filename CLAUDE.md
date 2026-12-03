@@ -1,0 +1,36 @@
+# card-intel (Hidden Intel)
+
+Thai browser card game: players draw hint cards and guess a character/animal from 6 choices. Solo or multiplayer (Firebase RTDB). Deployed from this repo (`render.yaml`), GitHub `hidden-intel`.
+
+## Files
+- `index.html` — whole game (inline CSS/JS, Kanit font). Skins are `html[data-skin="..."]` CSS blocks (arcana = default, shonen, shojo); picker is `.skin-picker`, `setSkin()`, localStorage `ci-skin`.
+- `questions.json` — **normal mode**. Don't change existing entries unless asked. Ids 1–40.
+- `questions-hard.json` — **hard mode**, 280 questions, 10 characters per series (animals 20 per category).
+- `tools/` — `hard_check.py` (structural check of hard data), `smoke.js` (Playwright smoke test), `final_merge.py` (merge audit results / new series JSON into the datasets), `audit_check.py` (validate one audit batch), `audit_brief.md` + `new_series_brief.md` (prompts for parallel agents that fact-audit data / write a new series). Set `WORK_DIR` to the scratch folder holding the agents' output files.
+- `images/` — untracked, leave alone.
+
+## Question format
+`{id, answer:"ไทย (English)", anime:<category>, group:"อนิเมะ"|"สัตว์", cards:[...]}`
+Cards in order: easy×3, medium×3, hard×2, spy×2. Info card = `{type,label,text,fits}`; spy card is the fixed "แอบดูการ์ดในมือเพื่อน 1 ใบ โดยที่เพื่อนไม่รู้". Normal mode has no `fits`.
+`fits` = ids of OTHER same-series characters for whom the card is also true; the game picks decoy choices from them. Categories come from the JSON automatically, so a new series needs no code change.
+
+## Hard-mode rules (the point of the mode)
+- easy: fits ≥ 2 others, medium: fits ≥ 1, so no easy/medium card identifies the answer alone. Hard cards may identify.
+- Across all 8 info cards, the answer is the only one for whom all are true.
+- No answer name in any card. Thai, ≤ 90 chars. No names/catchphrases/signature looks in easy/medium.
+- Every fit must be canon-true. Wrong fits and invented hard-card details were the main problems found in audits. Verify with WebSearch when unsure; never invent.
+- Id ranges used (hard): 101–137, 201–220, 301–320, 401–420, 501–520, 601–620, 701–715, 801–815, 901–993, 1001–1010 (Kuroko), 1101–1110 (Haikyu). Next free: 1201+. Normal next free: 41.
+
+## Game rules in code
+Points `ptsFor(drawn)`: 1 card = 3, 2–3 = 2, more = 1. Wrong answer −1 (not below 0). Choices are seeded per question (roomId / soloSeed) so they don't change between draws. Deck is tiered easy→medium→hard, spies inserted after the first card.
+
+## Check before finishing data work
+```
+python3 -I tools/hard_check.py          # must print "errors: 0"
+node tools/smoke.js <series-substring>  # needs @playwright/test; set PLAYWRIGHT_PATH if not at ../Automate_FlashBulk
+```
+Playwright tips: `waitUntil:'load'` (networkidle hangs on Firebase), force-click `.deck-pile`.
+
+## Working agreements
+- Commit/push only when the user says so ("push เลย"). Commit message in Thai `feat:`/`fix:` style.
+- Reply to the user in Thai.
