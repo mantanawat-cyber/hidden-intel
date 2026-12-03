@@ -21,6 +21,14 @@ Cards in order: easy×3, medium×3, hard×2, spy×2. Info card = `{type,label,te
 - Every fit must be canon-true. Wrong fits and invented hard-card details were the main problems found in audits. Verify with WebSearch when unsure; never invent.
 - Id ranges used (hard): 101–137, 201–220, 301–320, 401–420, 501–520, 601–620, 701–715, 801–815, 901–993, 1001–1010 (Kuroko), 1101–1110 (Haikyu). Next free: 1201+. Normal next free: 41.
 
+## Data accuracy caveat
+- Hard-mode data was fact-audited (5 parallel agents) and Kuroko/Haikyu were added, but most facts came from the agents' own knowledge. Web verification was only partial (Haikyu: only Hinata's and Kuroo's birthdays; Kuroko: none). Not every card is source-verified.
+- If friends report a weird card, fix it by id and re-run `tools/hard_check.py`.
+- Audit/new-series output files live in a temp scratchpad that can be wiped; to reuse `final_merge.py`, have agents regenerate them in a fresh `WORK_DIR`.
+
+## Themes
+Three skins: 🔮 arcana (default), 💥 shonen, 🌸 shojo. The shojo multiplayer lobby/play screens are untested.
+
 ## Game rules in code
 Points `ptsFor(drawn)`: 1 card = 3, 2–3 = 2, more = 1. Wrong answer −1 (not below 0). Choices are seeded per question (roomId / soloSeed) so they don't change between draws. Deck is tiered easy→medium→hard, spies inserted after the first card.
 
