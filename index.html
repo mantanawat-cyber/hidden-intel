@@ -210,20 +210,22 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
   60% {opacity:1;transform:translateX(6px) rotate(2deg) scale(1.05)}
   100%{transform:none}
 }
-.card-new{animation:card-deal .45s cubic-bezier(.22,1,.36,1) both}
+.card-new{animation:card-deal .45s cubic-bezier(.22,1,.36,1) both,card-flash .8s .3s ease-out both}
+@keyframes card-flash{0%{box-shadow:0 0 0 0 transparent;filter:brightness(1)}30%{box-shadow:0 0 26px 6px var(--glow);filter:brightness(1.55) saturate(1.3)}100%{box-shadow:0 0 0 0 transparent;filter:brightness(1)}}
 .card-new.type-easy{--glow:rgba(74,222,128,.75)}
 .card-new.type-medium{--glow:rgba(251,191,36,.75)}
 .card-new.type-hard{--glow:rgba(248,113,113,.9)}
 .card-new.type-spy{--glow:rgba(167,139,250,.8)}
 .card-new::after{content:'';position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:6;animation:card-glow .9s .4s ease-out both}
 @keyframes card-glow{0%{box-shadow:inset 0 0 0 0 transparent}35%{box-shadow:inset 0 0 26px 4px var(--glow)}100%{box-shadow:inset 0 0 0 0 transparent}}
-/* Foil sheen on hard cards */
+/* Holographic foil on hard cards */
 .hand-card-wrap.type-hard .card-inner-content{position:relative}
 .hand-card-wrap.type-hard .card-inner-content::after{
-  content:'';position:absolute;inset:-12px;pointer-events:none;
-  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.09) 45%,rgba(248,113,113,.18) 50%,rgba(255,255,255,.09) 55%,transparent 68%);
-  background-size:260% 100%;animation:foil 3.4s linear infinite
+  content:'';position:absolute;inset:-12px;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,80,120,.28) 40%,rgba(255,200,80,.3) 45%,rgba(120,255,190,.28) 50%,rgba(90,170,255,.3) 55%,rgba(200,110,255,.28) 60%,transparent 70%);
+  background-size:260% 100%;animation:foil 3s linear infinite
 }
+.hand-card-wrap.type-hard{box-shadow:0 0 12px rgba(248,113,113,.35)}
 @keyframes foil{0%{background-position:160% 0}100%{background-position:-100% 0}}
 
 /* Points stars */
@@ -241,12 +243,16 @@ label{font-size:.83rem;color:var(--muted);display:block;margin-bottom:6px}
 .choice-btn.wrong{animation:choice-shake .4s}
 @keyframes choice-win{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}50%{box-shadow:0 0 0 8px rgba(74,222,128,.15);transform:scale(1.03)}100%{box-shadow:0 0 0 0 transparent;transform:none}}
 @keyframes choice-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.float-pts{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:1000;font-size:2.4rem;font-weight:900;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.6);animation:float-up 1.1s ease-out forwards}
+.float-pts{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:1000;font-size:3rem;font-weight:900;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.6);animation:float-up 1.3s ease-out forwards}
 .float-pts.neg{animation-name:float-down}
 @keyframes float-up{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px)}}
 @keyframes float-down{0%{opacity:0;transform:translate(-50%,-10px)}20%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,50px)}}
 .spark{position:fixed;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:999;animation:spark .7s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.confetti{position:fixed;top:-14px;z-index:998;pointer-events:none;width:8px;height:14px;animation:confetti-fall var(--t) cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes confetti-fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+.win-flash{position:fixed;inset:0;z-index:997;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),transparent 65%);animation:win-flash .6s ease-out forwards}
+@keyframes win-flash{from{opacity:1}to{opacity:0}}
 
 /* Category picker */
 .cat-picker{display:flex;flex-direction:column;gap:10px}
@@ -349,7 +355,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
 
 @media(prefers-reduced-motion:reduce){
   .card-new,.card-new::after,.hand-card-wrap.type-hard .card-inner-content::after,
-  .pts-stars .st,.choice-btn,.float-pts,.spark,.reveal-row{animation:none!important}
+  .pts-stars .st,.choice-btn,.float-pts,.spark,.confetti,.win-flash,.reveal-row{animation:none!important}
 }
 
 /* ── Hand card (front face, always visible) ── */
@@ -921,6 +927,21 @@ function burst(el) {
     s.style.cssText = `left:${cx}px;top:${cy}px;background:${i % 2 ? 'var(--gold)' : 'var(--green)'};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px`;
     document.body.appendChild(s);
     setTimeout(() => s.remove(), 800);
+  }
+}
+
+function celebrate(el) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  burst(el);
+  const skin = document.documentElement.dataset.skin || 'arcana';
+  const pal = {arcana:['#c9a227','#4ade80','#a78bfa','#fff'], shonen:['#ffd600','#e53935','#fff','#111'], shojo:['#ff8fb8','#ec5c94','#fff','#c9a7ff']}[skin] || ['#c9a227','#4ade80'];
+  const f = document.createElement('div'); f.className = 'win-flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('span'); c.className = 'confetti';
+    const t = 1.6 + Math.random() * 1.2;
+    c.style.cssText = `left:${Math.random()*100}vw;background:${pal[i%pal.length]};--dx:${(Math.random()-.5)*120}px;--r:${(Math.random()*720-360)|0}deg;--t:${t}s;animation-delay:${Math.random()*.3}s` +
+      (skin==='shojo' ? ';border-radius:50% 0;width:10px;height:10px' : '');
+    document.body.appendChild(c); setTimeout(() => c.remove(), (t + .4) * 1000);
   }
 }
 
@@ -1528,7 +1549,7 @@ async function submitAnswer(selected, correct) {
     const drawnCount = cr?.drawnCounts?.[myUid] || 0;
     const pts        = ptsFor(drawnCount);
     const newScore   = (roomData?.players?.[myUid]?.score||0) + pts;
-    burst(document.querySelector('#answer-choices .choice-btn.correct'));
+    celebrate(document.querySelector('#answer-choices .choice-btn.correct'));
     floatPts(`+${pts}`);
 
     setTimeout(async ()=>{
@@ -1860,7 +1881,7 @@ function submitSoloAnswer(selectedIdx, correctIdx, tok) {
   btns.forEach(b => b.disabled = true);
   btns[selectedIdx]?.classList.add(selectedIdx===correctIdx?'correct':'wrong');
   if (selectedIdx !== correctIdx) btns[correctIdx]?.classList.add('correct');
-  else { burst(btns[selectedIdx]); floatPts(`+${ptsFor(soloHand.length)}`); }
+  else { celebrate(btns[selectedIdx]); floatPts(`+${ptsFor(soloHand.length)}`); }
   setTimeout(()=>{
     if (tok !== _soloToken) return;  // stale callback — new round already started
     closeModal('m-answer');
