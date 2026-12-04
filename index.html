@@ -1020,11 +1020,12 @@ let soloSelectedCats = new Set();  // empty = all categories
 
 // ════════════════════════════════════ CATEGORY PICKER ════
 const groupOf   = q => q.group || 'อนิเมะ';
-const GROUP_ICON = { 'อนิเมะ': '🎴', 'สัตว์': '🐾', 'ซีรีส์ไทย': '📺' };
+const GROUP_ICON = { 'อนิเมะ': '🎴', 'สัตว์': '🐾', 'ซีรีส์ไทย': '📺', 'หนังไทย': '🎬' };
 const GROUP_TEXT = {  // per-group wording: play-screen title + answer-modal prompt
   'อนิเมะ':    { title: '🎴 ทายตัวละครอนิเมะ', ask: 'ตัวละครนี้คือใคร?' },
   'สัตว์':     { title: '🐾 ทายชื่อสัตว์',     ask: 'สัตว์ชนิดนี้คืออะไร?' },
   'ซีรีส์ไทย': { title: '📺 ทายชื่อซีรีส์ไทย', ask: 'ซีรีส์เรื่องนี้คือเรื่องอะไร?' },
+  'หนังไทย':   { title: '🎬 ทายชื่อหนังไทย',   ask: 'หนังเรื่องนี้คือเรื่องอะไร?' },
 };
 const groupText  = q => GROUP_TEXT[groupOf(q)] || GROUP_TEXT['อนิเมะ'];
 const playTitle  = q => groupText(q).title;

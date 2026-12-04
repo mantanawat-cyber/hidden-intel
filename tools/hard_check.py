@@ -22,7 +22,7 @@ def name_parts(ans):
 
 for q in d:
     i = q['id']
-    if q.get('group') not in ('อนิเมะ', 'สัตว์', 'ซีรีส์ไทย'): errs.append(f'{i}: bad group')
+    if q.get('group') not in ('อนิเมะ', 'สัตว์', 'ซีรีส์ไทย', 'หนังไทย'): errs.append(f'{i}: bad group')
     if [c['type'] for c in q['cards']] != ORDER: errs.append(f'{i}: card order {[c["type"] for c in q["cards"]]}')
     common = None
     names = name_parts(q['answer'])
