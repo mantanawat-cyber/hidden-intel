@@ -588,7 +588,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
       <div class="hero-content">
         <span class="hero-emoji">🎴</span>
         <div class="hero-title">Hidden Intel</div>
-        <div class="hero-tagline">สุ่มการ์ด · รวบข้อมูล · แอบดูเพื่อน · ทายตัวละครอนิเมะและสัตว์</div>
+        <div class="hero-tagline">สุ่มการ์ด · รวบข้อมูล · แอบดูเพื่อน · ทายตัวละครอนิเมะ สัตว์ และซีรีส์ไทย</div>
       </div>
     </div>
     <div class="card" style="font-size:.82rem;line-height:1.7;color:var(--muted)">
@@ -729,7 +729,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
 <div id="s-solo-setup" class="screen">
   <div class="title" style="font-size:1.4rem">🎮 เล่นคนเดียว</div>
   <div class="card" style="font-size:.82rem;line-height:1.7;color:var(--muted)">
-    สุ่มการ์ดทีละใบ · รวบข้อมูล · ทายตัวละครอนิเมะและสัตว์ · ยิ่งทายเร็วยิ่งได้แต้มมาก
+    สุ่มการ์ดทีละใบ · รวบข้อมูล · ทายตัวละครอนิเมะ สัตว์ และซีรีส์ไทย · ยิ่งทายเร็วยิ่งได้แต้มมาก
   </div>
   <div>
     <div class="section-label">จำนวนรอบ</div>
@@ -815,7 +815,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div style="font-weight:700;font-size:.95rem;margin-bottom:4px">🎯 ตอบคำถาม</div>
-    <div class="subtitle" style="margin-bottom:10px">ตัวละครนี้คือใคร?</div>
+    <div class="subtitle" id="m-answer-ask" style="margin-bottom:10px">ตัวละครนี้คือใคร?</div>
     <div id="m-answer-anime" style="display:inline-block;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.25);color:#a78bfa;border-radius:20px;padding:2px 10px;font-size:.68rem;font-weight:700;letter-spacing:.06em;margin-bottom:12px"></div>
     <div id="answer-choices" style="display:flex;flex-direction:column;gap:8px"></div>
     <button class="btn btn-ghost" style="margin-top:12px;font-size:.82rem" onclick="closeModal('m-answer')">ยกเลิก</button>
@@ -1020,8 +1020,14 @@ let soloSelectedCats = new Set();  // empty = all categories
 
 // ════════════════════════════════════ CATEGORY PICKER ════
 const groupOf   = q => q.group || 'อนิเมะ';
-const GROUP_ICON = { 'อนิเมะ': '🎴', 'สัตว์': '🐾' };
-const playTitle  = q => groupOf(q) === 'สัตว์' ? '🐾 ทายชื่อสัตว์' : '🎴 ทายตัวละครอนิเมะ';
+const GROUP_ICON = { 'อนิเมะ': '🎴', 'สัตว์': '🐾', 'ซีรีส์ไทย': '📺' };
+const GROUP_TEXT = {  // per-group wording: play-screen title + answer-modal prompt
+  'อนิเมะ':    { title: '🎴 ทายตัวละครอนิเมะ', ask: 'ตัวละครนี้คือใคร?' },
+  'สัตว์':     { title: '🐾 ทายชื่อสัตว์',     ask: 'สัตว์ชนิดนี้คืออะไร?' },
+  'ซีรีส์ไทย': { title: '📺 ทายชื่อซีรีส์ไทย', ask: 'ซีรีส์เรื่องนี้คือเรื่องอะไร?' },
+};
+const groupText  = q => GROUP_TEXT[groupOf(q)] || GROUP_TEXT['อนิเมะ'];
+const playTitle  = q => groupText(q).title;
 const catPickers = {
   mp:   { el: 'mp-cat-chips',   pool: () => gameMode === 'hard' ? hardQ : allQ, set: () => selectedCats },
   solo: { el: 'solo-cat-chips', pool: () => soloMode === 'hard' ? hardQ : allQ, set: () => soloSelectedCats },
@@ -1525,6 +1531,8 @@ function buildChoices(q, pool, seed, n = 5) {
   const same  = seededShuffle(pool.filter(x => x.id !== q.id && x.anime === q.anime), rand)
                   .sort((a, b) => (score[b.id] || 0) - (score[a.id] || 0));
   const rest  = pool.filter(x => x.id !== q.id && x.anime !== q.anime);
+  // decoys stay inside the question's own group (e.g. a series question never shows anime/animal names);
+  // other groups are only used if the group is too small to fill the choices
   const other = [...seededShuffle(rest.filter(x => groupOf(x) === groupOf(q)), rand),
                  ...seededShuffle(rest.filter(x => groupOf(x) !== groupOf(q)), rand)];
   const decoys = [...same, ...other].slice(0, n).map(x => x.answer);
@@ -1548,6 +1556,7 @@ function openAnswerModal() {
     badge.style.display = 'inline-block';
     badge.textContent   = q.anime;
   }
+  document.getElementById('m-answer-ask').textContent = groupText(q).ask;
 
   if (!_ansCache || _ansCache.qId !== qId) {
     _ansCache = { qId, opts: buildChoices(q, pool, roomId) };
@@ -1893,6 +1902,7 @@ function openSoloAnswerModal() {
     badge.style.display = 'inline-block';
     badge.textContent   = q.anime;
   }
+  document.getElementById('m-answer-ask').textContent = groupText(q).ask;
 
   if (!_ansCache || _ansCache.qId !== q.id) {
     _ansCache = { qId: q.id, opts: buildChoices(q, pool, soloSeed) };

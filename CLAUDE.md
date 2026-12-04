@@ -5,7 +5,7 @@ Thai browser card game: players draw hint cards and guess a character/animal fro
 ## Files
 - `index.html` — whole game (inline CSS/JS, Kanit font). Skins are `html[data-skin="..."]` CSS blocks (arcana = default, shonen, shojo); picker is `.skin-picker`, `setSkin()`, localStorage `ci-skin`.
 - `questions.json` — **normal mode**. Don't change existing entries unless asked. Ids 1–40.
-- `questions-hard.json` — **hard mode**, 280 questions, 10 characters per series (animals 20 per category).
+- `questions-hard.json` — **hard mode**, 289 questions, 10 characters per series (animals 20 per category). Groups: อนิเมะ, สัตว์, ซีรีส์ไทย (Thai TV dramas; answer = series title, category chip "ละครช่อง 3", 9 series).
 - `tools/` — `hard_check.py` (structural check of hard data), `smoke.js` (Playwright smoke test), `final_merge.py` (merge audit results / new series JSON into the datasets), `audit_check.py` (validate one audit batch), `audit_brief.md` + `new_series_brief.md` (prompts for parallel agents that fact-audit data / write a new series). Set `WORK_DIR` to the scratch folder holding the agents' output files.
 - `images/` — untracked, leave alone.
 
@@ -19,12 +19,17 @@ Cards in order: easy×3, medium×3, hard×2, spy×2. Info card = `{type,label,te
 - Across all 8 info cards, the answer is the only one for whom all are true.
 - No answer name in any card. Thai, ≤ 90 chars. No names/catchphrases/signature looks in easy/medium.
 - Every fit must be canon-true. Wrong fits and invented hard-card details were the main problems found in audits. Verify with WebSearch when unsure; never invent.
-- Id ranges used (hard): 101–137, 201–220, 301–320, 401–420, 501–520, 601–620, 701–715, 801–815, 901–993, 1001–1010 (Kuroko), 1101–1110 (Haikyu). Next free: 1201+. Normal next free: 41.
+- Id ranges used (hard): 101–137, 201–220, 301–320, 401–420, 501–520, 601–620, 701–715, 801–815, 901–993, 1001–1010 (Kuroko), 1101–1110 (Haikyu). 1201–1209 (Thai Channel 3 dramas). Next free: 1301+. Normal next free: 41.
 
 ## Data accuracy caveat
 - Hard-mode data was fact-audited (5 parallel agents) and Kuroko/Haikyu were added, but most facts came from the agents' own knowledge. Web verification was only partial (Haikyu: only Hinata's and Kuroo's birthdays; Kuroko: none). Not every card is source-verified.
 - If friends report a weird card, fix it by id and re-run `tools/hard_check.py`.
 - Audit/new-series output files live in a temp scratchpad that can be wiped; to reuse `final_merge.py`, have agents regenerate them in a fresh `WORK_DIR`.
+
+## Thai series group (ซีรีส์ไทย)
+- Hard mode only. Group wording lives in `GROUP_TEXT` in index.html (play title + answer prompt); decoys stay inside the same group.
+- Facts came from agent web research (Sanook/Thairath pages) with source URLs; the user's Gemini JSON had almost no usable detail. Translator (ch3-10) is excluded: not aired, no synopsis. Channel 7HD and "hot series" lists (10 titles each) are not added yet.
+- Avoid time-sensitive cards ("still airing"); use start period (first/second half of 2569), weekdays, genre. Series still airing at the time (ตะวันลวง, สองหัวใจ, เก็บแผ่นดิน): no ending spoilers.
 
 ## Themes
 Three skins: 🔮 arcana (default), 💥 shonen, 🌸 shojo. The shojo multiplayer lobby/play screens are untested.
