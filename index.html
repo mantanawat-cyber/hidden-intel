@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hidden Intel</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mali:wght@500;700&family=Kanit:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mali:wght@500;700&family=Mitr:wght@500;700&family=Kanit:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
 <script>try{var s=localStorage.getItem('ci-skin');if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <style>
 /* ── Tokens ── */
@@ -357,9 +357,57 @@ html[data-skin="shojo"] .float-pts{color:#ec5c94;text-shadow:0 0 6px #fff,0 2px 
 html[data-skin="shojo"] .skin-opt{border-color:#f4c2d4;color:#c2477a;background:#fff}
 html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#ec5c94);color:#fff;border-color:#fff}
 
+/* ── Skin: cinema (movie theatre: velvet curtains, gold marquee, tickets) ── */
+html[data-skin="cinema"]{--bg:#16070b;--surface:#251017;--surface2:#301820;--border:#5f2c36;--text:#fbeed7;--muted:#bf9f8a;
+  --purple:#c1273e;--gold:#f2b632;--red:#e5484d;--green:#5fcf8f;--amber:#f2b632;--c-easy:#5fcf8f;--c-medium:#f2b632;--c-hard:#ff6b6b;--c-spy:#d79bff;
+  --cb-from:#7d1424;--cb-to:#3f0a14;color-scheme:dark}
+html[data-skin="cinema"],html[data-skin="cinema"] body{background:
+  radial-gradient(ellipse at 50% -8%,rgba(255,214,120,.26),transparent 58%),
+  repeating-linear-gradient(90deg,rgba(125,20,36,.34) 0 26px,rgba(78,10,22,.34) 26px 52px),#16070b;background-attachment:fixed}
+html[data-skin="cinema"] .home-bg{display:none}
+html[data-skin="cinema"] #s-home{background-image:none}
+html[data-skin="cinema"] body::before,html[data-skin="cinema"] body::after{content:'';position:fixed;left:0;right:0;height:16px;z-index:5;pointer-events:none;
+  background:linear-gradient(#0a0305,#0a0305);background-image:radial-gradient(circle at 50% 50%,#fbeed7 0 3px,transparent 3.5px);background-size:22px 16px;background-repeat:repeat-x;background-color:#0a0305}
+html[data-skin="cinema"] body::before{top:0}
+html[data-skin="cinema"] body::after{bottom:0}
+html[data-skin="cinema"] .hero-title{background:linear-gradient(180deg,#fff0b8,#f2b632 55%,#b8741a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  font-family:'Mitr','Kanit',sans-serif;font-weight:700;letter-spacing:.02em;filter:drop-shadow(0 2px 0 #4a0b18) drop-shadow(0 0 14px rgba(242,182,50,.45))}
+html[data-skin="cinema"] .hero-emoji{filter:drop-shadow(0 0 14px rgba(242,182,50,.6))}
+html[data-skin="cinema"] .hero-content::after{content:'🎞 NOW SHOWING';position:absolute;top:-4px;right:2px;font-size:.78rem;font-weight:800;letter-spacing:.12em;color:#16070b;background:#f2b632;padding:3px 9px;border-radius:4px;transform:rotate(6deg);box-shadow:0 0 12px rgba(242,182,50,.7);animation:cine-marquee 1.6s ease-in-out infinite}
+@keyframes cine-marquee{0%,100%{box-shadow:0 0 6px rgba(242,182,50,.45)}50%{box-shadow:0 0 18px rgba(255,214,120,.95)}}
+html[data-skin="cinema"] .hf-card{background:var(--surface);border:1.5px dashed rgba(242,182,50,.5);opacity:1}
+html[data-skin="cinema"] .btn{border-radius:12px;border:2px solid #f2b632;font-family:'Mitr','Kanit',sans-serif;font-weight:700;box-shadow:0 4px 0 #0a0305,0 0 14px rgba(242,182,50,.18)}
+html[data-skin="cinema"] .btn-gold{background:linear-gradient(180deg,#ffd873,#e29a14);color:#2a0a10}
+html[data-skin="cinema"] .btn-purple{background:linear-gradient(180deg,#d13650,#8a1628);color:#ffe9b0}
+html[data-skin="cinema"] .btn-ghost,html[data-skin="cinema"] .btn-green{background:#251017;color:#f2b632;border-color:rgba(242,182,50,.55)}
+html[data-skin="cinema"] .card,html[data-skin="cinema"] .q-box,html[data-skin="cinema"] .mode-card,html[data-skin="cinema"] .choice-btn,
+html[data-skin="cinema"] .turn-banner,html[data-skin="cinema"] .player-row,html[data-skin="cinema"] .input,html[data-skin="cinema"] .other-player-chip,
+html[data-skin="cinema"] .reveal-hero,html[data-skin="cinema"] .winner-banner,html[data-skin="cinema"] .no-winner-banner,html[data-skin="cinema"] .spy-info-panel{
+  background:var(--surface);border:1.5px dashed rgba(242,182,50,.5);border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+html[data-skin="cinema"] .turn-banner.my-turn{background:linear-gradient(135deg,#7d1424,#a31e34);color:#ffe9b0;border:1.5px solid #f2b632}
+html[data-skin="cinema"] .turn-banner.elim-turn{background:#3a1218;color:#ff9a9f}
+html[data-skin="cinema"] .active-round{background:#3c1420!important;border-color:#f2b632!important;color:#ffe9b0!important}
+html[data-skin="cinema"] .modal-bg{background:rgba(8,2,4,.72);backdrop-filter:blur(3px)}
+html[data-skin="cinema"] .modal-sheet{background:#1d0b10;border-top:3px solid #f2b632;border-radius:22px 22px 0 0}
+html[data-skin="cinema"] .hand-card-wrap{border-radius:8px;border-width:2px;box-shadow:0 4px 0 rgba(0,0,0,.4),0 0 12px rgba(242,182,50,.12)}
+html[data-skin="cinema"] .hand-card-wrap .card-text{color:#fbeed7}
+html[data-skin="cinema"] .deck-pile-card,html[data-skin="cinema"] .play-card-back-face,html[data-skin="cinema"] .card-flip-back,html[data-skin="cinema"] .spy-pick-card{
+  background:repeating-linear-gradient(45deg,#6a1121 0 8px,#561020 8px 16px);border:3px solid #f2b632;border-radius:10px;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 0 0 4px #2a0a10}
+html[data-skin="cinema"] .deck-pile-card::before{border:1.5px dashed rgba(242,182,50,.7)}
+html[data-skin="cinema"] .deck-pile-glyph{filter:drop-shadow(0 0 8px rgba(242,182,50,.7))}
+html[data-skin="cinema"] .pce-wrap{background:#2a0a10;border-radius:50%;border:2px solid #f2b632}
+html[data-skin="cinema"] .pcc{color:#f2b632}
+html[data-skin="cinema"] .deck-count-badge{background:#f2b632;color:#2a0a10;border:2px solid #2a0a10}
+html[data-skin="cinema"] .rp-dot{background:#4a1a24}
+html[data-skin="cinema"] .rp-dot.current{background:#ffd873;box-shadow:0 0 10px rgba(255,214,120,.9)}
+html[data-skin="cinema"] .rp-dot.done{background:#c1273e}
+html[data-skin="cinema"] .float-pts{color:#ffd873;-webkit-text-stroke:1.5px #2a0a10;text-shadow:0 0 14px rgba(242,182,50,.7),0 3px 0 #2a0a10}
+html[data-skin="cinema"] .skin-opt{border-color:rgba(242,182,50,.45);color:#f2b632;background:#251017}
+html[data-skin="cinema"] .skin-opt.on{background:linear-gradient(180deg,#ffd873,#e29a14);color:#2a0a10;border-color:#fff0b8}
+
 @media(prefers-reduced-motion:reduce){
   .card-new,.card-new::after,.hand-card-wrap.type-hard .card-inner-content::after,
-  .pts-stars .st,.choice-btn,.float-pts,.spark,.confetti,.win-flash,.lose-flash,.shake,.reveal-row{animation:none!important}
+  .pts-stars .st,.choice-btn,.float-pts,.spark,.confetti,.win-flash,.lose-flash,.shake,.reveal-row,html[data-skin="cinema"] .hero-content::after{animation:none!important}
 }
 
 /* ── Hand card (front face, always visible) ── */
@@ -588,7 +636,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
       <div class="hero-content">
         <span class="hero-emoji">🎴</span>
         <div class="hero-title">Hidden Intel</div>
-        <div class="hero-tagline">สุ่มการ์ด · รวบข้อมูล · แอบดูเพื่อน · ทายตัวละครอนิเมะ สัตว์ และซีรีส์ไทย</div>
+        <div class="hero-tagline">สุ่มการ์ด · รวบข้อมูล · แอบดูเพื่อน · ทายตัวละครอนิเมะ สัตว์ ซีรีส์ และหนังไทย</div>
       </div>
     </div>
     <div class="card" style="font-size:.82rem;line-height:1.7;color:var(--muted)">
@@ -604,6 +652,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
       <button class="skin-opt" data-skin="arcana" onclick="setSkin('arcana')">🔮 อาร์คานา</button>
       <button class="skin-opt" data-skin="shonen" onclick="setSkin('shonen')">💥 โชเน็น</button>
       <button class="skin-opt" data-skin="shojo" onclick="setSkin('shojo')">🌸 โชโจ</button>
+      <button class="skin-opt" data-skin="cinema" onclick="setSkin('cinema')">🎬 โรงหนัง</button>
     </div>
   </div>
 </div>
@@ -729,7 +778,7 @@ html[data-skin="shojo"] .skin-opt.on{background:linear-gradient(135deg,#ff8fb8,#
 <div id="s-solo-setup" class="screen">
   <div class="title" style="font-size:1.4rem">🎮 เล่นคนเดียว</div>
   <div class="card" style="font-size:.82rem;line-height:1.7;color:var(--muted)">
-    สุ่มการ์ดทีละใบ · รวบข้อมูล · ทายตัวละครอนิเมะ สัตว์ และซีรีส์ไทย · ยิ่งทายเร็วยิ่งได้แต้มมาก
+    สุ่มการ์ดทีละใบ · รวบข้อมูล · ทายตัวละครอนิเมะ สัตว์ ซีรีส์ และหนังไทย · ยิ่งทายเร็วยิ่งได้แต้มมาก
   </div>
   <div>
     <div class="section-label">จำนวนรอบ</div>
@@ -938,7 +987,7 @@ function celebrate(el) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   burst(el);
   const skin = document.documentElement.dataset.skin || 'arcana';
-  const pal = {arcana:['#c9a227','#4ade80','#a78bfa','#fff'], shonen:['#ffd600','#e53935','#fff','#111'], shojo:['#ff8fb8','#ec5c94','#fff','#c9a7ff']}[skin] || ['#c9a227','#4ade80'];
+  const pal = {arcana:['#c9a227','#4ade80','#a78bfa','#fff'], shonen:['#ffd600','#e53935','#fff','#111'], shojo:['#ff8fb8','#ec5c94','#fff','#c9a7ff'], cinema:['#f2b632','#ffd873','#c1273e','#fbeed7']}[skin] || ['#c9a227','#4ade80'];
   const f = document.createElement('div'); f.className = 'win-flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
   for (let i = 0; i < 40; i++) {
     const c = document.createElement('span'); c.className = 'confetti';
